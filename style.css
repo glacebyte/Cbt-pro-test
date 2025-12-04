@@ -1,0 +1,231 @@
+/* Layout dasar */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(#257dc0, #fbfcfe);
+  height: 100vh;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+/* Header */
+header {
+  margin-top: 195px;
+}
+
+.logo-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 60px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.title-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.title-text h1 {
+  color: white;
+  font-size: 24px;
+  margin: 0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.title-text span {
+  color: white;
+  opacity: 0.85;
+  font-size: 14px;
+  margin-top: 2px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* Grid utama */
+.main-grid {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+/* Item tombol */
+.item {
+  background: #fafafa;
+  padding: 5px 40px;
+  border-radius: 16px;
+  text-align: center;
+  text-decoration: none;
+  color: #0a0a0a;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+
+  /* Ripple */
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.item img {
+  width: 75px;
+  height: 75px;
+}
+
+.item p {
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Ripple effect */
+.item::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  transform: scale(0);
+  opacity: 0;
+  pointer-events: none;
+  left: var(--ripple-x);
+  top: var(--ripple-y);
+  transition: transform 0.5s ease-out, opacity 0.5s ease-out;
+}
+
+.item.active::after {
+  transform: scale(20);
+  opacity: 0;
+}
+
+/* Footer */
+.footer {
+  margin-top: 20px;
+  background: #fafafa;
+  padding: 14px;
+  border-radius: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.footer img {
+  width: 28px;
+  height: 28px;
+}
+
+.footer p {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+
+footer a {
+  text-decoration: none;
+  color: black;
+  font-weight: bold;
+}
+
+/* CSS khusus popup mirip screenshot CBT Exam Browser */
+
+.popup-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.popup-box {
+  background: #ffffff;
+  width: 88%;
+  max-width: 380px;
+  padding: 22px 20px 26px;
+  border-radius: 22px;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.25);
+  position: relative;
+  text-align: center;
+  animation: popFade 0.18s ease-out;
+}
+
+.popup-close {
+  position: absolute;
+  right: 16px;
+  top: 12px;
+  border: none;
+  background: none;
+  font-size: 28px;
+  color: #9b9b9b;
+  cursor: pointer;
+  font-weight: bold;
+  line-height: 0;
+}
+
+.popup-title {
+  margin-top: 6px;
+  font-size: 18px;
+  color: #0d6ca0;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.popup-input-wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.popup-input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 10px;
+  border: 2px solid #dcdcdc;
+  font-size: 16px;
+  outline: none;
+  background: #ffffff;
+}
+
+.popup-input:focus {
+  border-color: #0d6ca0;
+}
+
+.popup-btn {
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px 0;
+  border: none;
+  border-radius: 14px;
+  background: #0d6ca0;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+}
+
+.warning-text {
+  text-align: left;
+  font-size: 14px;
+  color: #b30000;
+  margin-top: 10px;
+  font-weight: 600;
+  display: none;
+}
+
+.popup-input.error {
+  border-color: #b30000;
+  background: #fff5f5;
+}
+
+
+@keyframes popFade {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}

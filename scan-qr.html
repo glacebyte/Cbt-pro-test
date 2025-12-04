@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QR Scanner</title>
+  <link rel="stylesheet" href="qr-code-style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jsqr/dist/jsQR.js"></script>
+</head>
+
+<body>
+  <header class="topbar">
+    <button class="back"><</button>
+    <h1>QR SCANNER</h1>
+  </header>
+
+  <main class="viewport">
+    <div class="camera-view">
+      <video id="video" playsinline muted></video>
+      <canvas id="canvas" hidden></canvas>
+      <div class="frame-overlay" aria-hidden="true"></div>
+    </div>
+  </main>
+
+  <div class="controls">
+    <div class="control-inner">
+      <button class="action" id="flashBtn" aria-label="Toggle flash">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+          <path fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+            d="M13 2 L3 14 H11 L11 22 L21 10 H13 Z" />
+        </svg>
+      </button>
+
+      <button class="action" id="rotateBtn" aria-label="Putar kamera">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+          <path fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+            d="M21 12a9 9 0 1 0-2.1 5.6M21 7v5h-5" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+<script>
+const backBtn = document.querySelector(".back");
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const flashBtn = document.getElementById("flashBtn");
+const rotateBtn = document.getElementById("rotateBtn");
+
+let stream = null;
+let camFace = "environment";
+let scanning = false;
+let redirected = false;
+let track = null;
+let flashOn = false;
+
+backBtn.addEventListener("click", () => {
+  window.location.href = "index.html";
+});
+
+rotateBtn.addEventListener("click", () => {
+  camFace = camFace === "environment" ? "user" : "environment";
+  startCam();
+});
+
+flashBtn.addEventListener("click", () => {
+  if (!track?.applyConstraints) return;
+  const caps = track.getCapabilities ? track.getCapabilities() : {};
+  if (caps.torch) {
+    flashOn = !flashOn;
+    track.applyConstraints({ advanced: [{ torch: flashOn }] }).catch(() => {});
+  }
+});
+
+async function startCam() {
+  stopStream();
+  redirected = false;
+
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: camFace }
+    });
+
+    track = stream.getVideoTracks()[0];
+    video.srcObject = stream;
+    await video.play();
+
+    if (!redirected) {
+      scanning = true;
+      requestAnimationFrame(scanLoop);
+    }
+  } catch {
+    navigator.mediaDevices.getUserMedia({ video: true }).catch(() => {});
+    setTimeout(startCam, 500);
+  }
+}
+
+function stopStream() {
+  scanning = false;
+  redirected = true;
+  if (stream) {
+    stream.getTracks().forEach(t => { try { t.stop(); } catch {} });
+  }
+  stream = null;
+  track = null;
+}
+
+function scanLoop() {
+  if (!scanning || redirected) return;
+
+  if (video.readyState === video.HAVE_ENOUGH_DATA) {
+    if (canvas.width !== video.videoWidth) {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+    }
+
+    try {
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const qr = jsQR(img.data, canvas.width, canvas.height);
+
+      if (qr?.data && !redirected) {
+        redirected = true;
+        scanning = false;
+        sessionStorage.setItem("qrResult", qr.data);
+        stopStream();
+        window.location.href = "viewport.html";
+        return;
+      }
+    } catch {}
+  }
+
+  requestAnimationFrame(scanLoop);
+}
+
+startCam();
+
+window.addEventListener("pagehide", stopStream);
+window.addEventListener("beforeunload", stopStream);
+</script>
+
+</body>
+</html>

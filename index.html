@@ -1,0 +1,105 @@
+<!-- Revised HTML without comments and with redesigned popup matching the image -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CBT Exam Browser</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="screen">
+  <header>
+    <div class="logo-title">
+      <img src="assets/cbt_icon.png" class="logo-icon" />
+      <div class="title-text">
+        <h1>CBT Exam Browser</h1>
+        <span>v6.6 ( Pro Version )</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-grid">
+    <a class="item" id="openUrl"><img src="assets/url_icon.jpg"/><p>Input URL</p></a>
+    <a class="item" href="scan-qr.html"><img src="assets/scan_qr_icon.jpg"/><p>Scan QR</p></a>
+    <a class="item"><img src="assets/open_config_icon.jpg"/><p>Open Config</p></a>
+    <a class="item"><img src="assets/create_config_icon.jpg"/><p>Create Config</p></a>
+  </main>
+
+  <footer class="footer">
+    <a><img src="assets/about_icon.jpg"/><p>About</p></a>
+    <a><img src="assets/rate_icon.jpg"/><p>Rate</p></a>
+    <a><img src="assets/share_icon.jpg"/><p>Share</p></a>
+    <a><img src="assets/ua_icon.jpg"/><p>UA</p></a>
+  </footer>
+</div>
+<div id="popupUrl" class="popup-bg">
+  <div class="popup-box">
+    <button class="popup-close">×</button>
+
+    <h2 class="popup-title">Input URL</h2>
+
+    <div class="popup-input-wrapper">
+      <input id="urlInput" type="text" class="popup-input" placeholder="Input URL">
+    </div>
+
+    <small id="urlWarning" class="warning-text" style="display:none;">
+      URL tidak valid, gunakan http atau https
+    </small>
+
+    <button id="submitUrl" class="popup-btn">ENTER</button>
+  </div>
+</div>
+
+
+
+<script>
+const popup = document.getElementById("popupUrl");
+const openBtn = document.getElementById("openUrl");
+const closeBtn = document.querySelector(".popup-close");
+const submit = document.getElementById("submitUrl");
+const input = document.getElementById("urlInput");
+
+openBtn.addEventListener("click", () => {
+  popup.style.display = "flex";
+});
+
+closeBtn.addEventListener("click", () => {
+  popup.style.display = "none";
+});
+
+submit.addEventListener("click", proses);
+input.addEventListener("keypress", (e) => {
+  if (e.key === "Enter") proses();
+});
+function proses() {
+  const url = input.value.trim();
+
+  // Reset dulu
+  document.getElementById("urlWarning").style.display = "none";
+  input.classList.remove("error");
+
+  if (!url) {
+    input.classList.add("error");
+    document.getElementById("urlWarning").innerText = "Silakan masukkan URL";
+    document.getElementById("urlWarning").style.display = "block";
+    return;
+  }
+
+  if (!/^https?:\/\//i.test(url)) {
+    input.classList.add("error");
+    document.getElementById("urlWarning").innerText = "URL tidak valid, gunakan http atau https";
+    document.getElementById("urlWarning").style.display = "block";
+    return;
+  }
+
+  sessionStorage.setItem("qrResult", url);
+  window.location.href = "viewport.html";
+}
+
+
+</script>
+
+</body>
+</html>
